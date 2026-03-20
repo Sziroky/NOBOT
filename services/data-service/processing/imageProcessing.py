@@ -1,0 +1,1 @@
+"""Module for image processing tasks - Cropping, Flipping, Saving."""
