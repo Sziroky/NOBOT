@@ -1,0 +1,1 @@
+"""Database configuration File - Saving processing into SQLite database."""
