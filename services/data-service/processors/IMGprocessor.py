@@ -1,1 +1,0 @@
-"""This Module contains orchestration for Image source processing."""

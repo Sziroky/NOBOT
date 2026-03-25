@@ -1,10 +1,15 @@
+"""Module for the inbound contract.
+Manages & Checks any incoming data.
+"""
 from pydantic import BaseModel, Field, model_validator
 from typing import Optional
 from datetime import datetime
 from enum import Enum
 import os
 
+# Helper
 class FileCategory(Enum):
+    """Enum for the category of files. (Based on provided Path)"""
     DOCUMENT = "document"
     IMAGE = "image"
     FOLDER = "folder"
@@ -13,8 +18,11 @@ class FileCategory(Enum):
 
 
 class UserInput(BaseModel):
+    """Class to represent the User Input data contract.
+    Used to validate incoming data.
+    """
     input_path: str = Field(
-        ...,
+        ..., # Required
         min_length=5,
         max_length=500,
         description="Path to the file or folder (planned) in local system or web url (Planned!)"
@@ -23,7 +31,6 @@ class UserInput(BaseModel):
         default_factory=datetime.now,
         description="date and time of user interaction."
         )
-    input_type: Optional[str] = None
     file_category: Optional[FileCategory] = Field(
         None,
         description="Category of the file. This is crucial for correct processing"
@@ -31,6 +38,7 @@ class UserInput(BaseModel):
 
     @model_validator(mode='after')
     def check_path(self) -> 'UserInput':
+        """Function to validate the User input and categorize it into: FOLDER, DOCUMENT, IMAGE or UNKNOWN."""
         # Check if it is a file
         pth = self.input_path
         if os.path.isdir(pth):
