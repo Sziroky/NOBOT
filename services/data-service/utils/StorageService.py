@@ -1,48 +1,50 @@
-"""Module for handling storage operations. 
-This module is responsible for reading and writing the assets.
-
-Either it comes from local file system, cloud, BOT ths module is to handle any of this.
-"""
+import os
+import yaml
+from typing import Optional, Generator
 
 class StorageSystem:
     """Class to represent the storage system."""
-    def __init__(self,config_file):
+    def __init__(self, config_file: str):
         """Initialize the storage system with a configuration file."""
-        self.config_file = config_file
-        self.source = None
-        self.output = None
-        self.temp = None
+        self.config = self.read_configuration(config_file)
+        self.source_path = self.config.get('source')
+        self.output_path = self.config.get('output')
+        self.temp_path = self.config.get('temp')
 
     @classmethod
-    def read_configuration(self):
-        """Reads the configuration YAML file and sets up the the class attributes
-        """
-        cfg = self.config #TODO: Implement logic to read config file - YAML
-        return
+    def read_configuration(cls, config_file: str) -> dict:
+        """Reads the configuration YAML file and sets up the class attributes."""
+        with open(config_file, 'r') as file:
+            cfg = yaml.safe_load(file)
+        return cfg
 
+    def read_files(self) -> Generator[str, None, None]:
+        """Generates paths to files in the source directory."""
+        for root, _, files in os.walk(self.source_path):
+            for file in files:
+                yield os.path.join(root, file)
 
-    def read_file_local(path):
-        """Reads the file from local filesystem into the memory
-        """
-        return
-    
-    def write_file_local(self,path,data):
+    def write_file_local(self, path: str, data: bytes) -> None:
         """Writes the data to a local filesystem."""
-        return
+        with open(path, 'wb') as file:
+            file.write(data)
 
-    def store_temp_local(self, path, data):
+    def store_temp_local(self, path: str, data: bytes) -> None:
         """Writes the data to a temporary location on the local filesystem."""
-        return
-    
+        temp_file_path = os.path.join(self.temp_path, os.path.basename(path))
+        with open(temp_file_path, 'wb') as file:
+            file.write(data)
+
     @staticmethod
-    def get_size(path):
+    def get_size(path: str) -> int:
         """Returns the size of the file or directory in kilobytes."""
-        return
-    
+        return os.path.getsize(path) // 1024
+
     @staticmethod
-    def get_pages(path):
+    def get_pages(path: str) -> Optional[int]:
         """Returns the number of pages in a document if it is a PDF, otherwise returns None."""
-        return
+        # Placeholder for actual implementation
+        pass
 
     def __enter__(self):
         """Context manager for reading the context of the file and returning the data as a string or bytes."""
@@ -50,4 +52,8 @@ class StorageSystem:
 
     def __exit__(self, exc_type, exc_value, traceback):
         """Context manager for cleaning the Temp folder. """
-        pass
+        if os.path.exists(self.temp_path):
+            for root, _, files in os.walk(self.temp_path, topdown=False):
+                for name in files:
+                    os.remove(os.path.join(root, name))
+                os.rmdir(root)
