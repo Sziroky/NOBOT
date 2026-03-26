@@ -2,6 +2,18 @@ import os
 import yaml
 from typing import Optional, Generator
 import PyPDF2
+from sqlalchemy import create_engine, Column, Integer, String, LargeBinary, Boolean
+from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import sessionmaker
+
+Base = declarative_base()
+
+class IntermediateResult(Base):
+    __tablename__ = 'intermediate_results'
+    id = Column(Integer, primary_key=True)
+    file_path = Column(String, unique=True)
+    data = Column(LargeBinary)
+    processed = Column(Boolean, default=False)
 
 class StorageSystem:
     """Class to represent the storage system."""
@@ -52,6 +64,9 @@ class StorageSystem:
 
     def __enter__(self):
         """Context manager for reading the context of the file and returning the data as a string or bytes."""
+        self.engine = create_engine('sqlite:///temp_results.db')
+        Base.metadata.create_all(self.engine)
+        self.Session = sessionmaker(bind=self.engine)
         return self
 
     def __exit__(self, exc_type, exc_value, traceback):
@@ -61,6 +76,21 @@ class StorageSystem:
                 for name in files:
                     os.remove(os.path.join(root, name))
                 os.rmdir(root)
+
+    def store_intermediate_result(self, file_path: str, data: bytes) -> None:
+        """Stores intermediate results in the database."""
+        session = self.Session()
+        result = IntermediateResult(file_path=file_path, data=data)
+        session.add(result)
+        session.commit()
+
+    def get_intermediate_result(self, file_path: str) -> Optional[bytes]:
+        """Retrieves intermediate results from the database."""
+        session = self.Session()
+        result = session.query(IntermediateResult).filter_by(file_path=file_path).first()
+        if result:
+            return result.data
+        return None
 
 # Example usage with a with statement
 with StorageSystem('configs/respo_recipies.yaml') as storage:
