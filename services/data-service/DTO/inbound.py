@@ -15,7 +15,11 @@ class FileCategory(Enum):
     FOLDER = "folder"
     UNKNOWN = "unknown"
 
-
+class AllowedFormats(Enum):
+    """Enum for allowed formats. Can be extended in future to allow different types."""
+    PDF = "pdf"
+    PNG =  "png"
+    JPG = "jpg"
 
 class UserInput(BaseModel):
     """Class to represent the User Input data contract.
@@ -34,7 +38,17 @@ class UserInput(BaseModel):
     file_category: Optional[FileCategory] = Field(
         None,
         description="Category of the file. This is crucial for correct processing"
-    ) 
+    )
+    file_name: Optional[str] = Field(
+        None,
+        description="Name of the file extracted automatically from the path. Fallback to unknown"
+    )
+    file_format: Optional[AllowedFormats] = Field(
+        ...,
+        None,
+        description="Format of the file. This is crucial for correct processing"
+    )
+ 
 
     @model_validator(mode='after')
     def check_path(self) -> 'UserInput':
@@ -47,8 +61,18 @@ class UserInput(BaseModel):
             ext = os.path.splitext(self.input_path)[1][1:]
             if ext.lower() == "pdf":
                 self.file_category = FileCategory.DOCUMENT
+                self.file_format = ext.lower()
+                try:
+                    self.file_name = os.path.basename(pth)[:-4] #TODO: Clean better with regex or different operation - just to be more elegant and do not crash on webp
+                except:
+                    pass
             elif ext.lower() in ["jpg", "png"]:
                 self.file_category = FileCategory.IMAGE
+                self.file_format = ext.lower()
+                try:
+                    self.file_name = os.path.basename(pth)[:-4] #TODO: Clean better with regex or different operation - just to be more elegant and do not crash on webp
+                except:
+                    pass
             else:
                 raise ValueError("Invalid file type. Allowed types are pdf, jpg, png")
         else:

@@ -1,0 +1,29 @@
+storage:
+  source:"/path/to/data"
+  output:"/path/to/output"
+processing:
+  steps:
+    - Different
+    - Specific
+    - Processing
+    - For
+    - Source
+extraction:
+  engine: "tesseract"
+  language: "eng"
+  sanitize_engine: "local model"
+bot:
+  browser: "chrome"
+  use_user: true
+  user_dir: "/path/to/user/data"
+workflow:
+  - action:"open"
+    target:"https://page.com"
+  - action:"click"
+    element:".button"
+  - action:"hover"
+    element:".hover-element"
+  - action:"scroll"
+    direction:"down"
+  - action:"fill"
+    element:".input", value:"example text"

@@ -1,5 +1,6 @@
 from dto.inbound import UserInput, FileCategory
-from shared.contracts.models import Document
+from shared.contracts.document import Document
+from shared.contracts.image import Image, SourceType
 
 
 def handle_user_input(raw_data: dict):
@@ -7,7 +8,13 @@ def handle_user_input(raw_data: dict):
     print(parsed_data.input_path)
     if parsed_data.file_category == FileCategory.DOCUMENT:
         document = Document(path=parsed_data.file_category,
-                            file_name=)
+                            file_name=parsed_data.file_name,
+                            file_type=parsed_data.file_type,
+                            uploaded_at=parsed_data.request_send_at,
+                            
+
+
+                                )
         print("Document category")
         print(parsed_data.input_path)
         #create the DOCUMENT contract

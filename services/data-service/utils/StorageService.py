@@ -33,3 +33,21 @@ class StorageSystem:
     def store_temp_local(self, path, data):
         """Writes the data to a temporary location on the local filesystem."""
         return
+    
+    @staticmethod
+    def get_size(path):
+        """Returns the size of the file or directory in kilobytes."""
+        return
+    
+    @staticmethod
+    def get_pages(path):
+        """Returns the number of pages in a document if it is a PDF, otherwise returns None."""
+        return
+
+    def __enter__(self):
+        """Context manager for reading the context of the file and returning the data as a string or bytes."""
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        """Context manager for cleaning the Temp folder. """
+        pass
