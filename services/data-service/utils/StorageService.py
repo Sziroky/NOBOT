@@ -1,6 +1,7 @@
 import os
 import yaml
 from typing import Optional, Generator
+import PyPDF2
 
 class StorageSystem:
     """Class to represent the storage system."""
@@ -43,8 +44,11 @@ class StorageSystem:
     @staticmethod
     def get_pages(path: str) -> Optional[int]:
         """Returns the number of pages in a document if it is a PDF, otherwise returns None."""
-        # Placeholder for actual implementation
-        pass
+        if path.endswith('.pdf'):
+            with open(path, 'rb') as file:
+                reader = PyPDF2.PdfFileReader(file)
+                return reader.numPages
+        return None
 
     def __enter__(self):
         """Context manager for reading the context of the file and returning the data as a string or bytes."""
@@ -57,3 +61,10 @@ class StorageSystem:
                 for name in files:
                     os.remove(os.path.join(root, name))
                 os.rmdir(root)
+
+# Example usage with a with statement
+with StorageSystem('configs/respo_recipies.yaml') as storage:
+    for file_path in storage.read_files():
+        if file_path.endswith('.pdf'):
+            pages = storage.get_pages(file_path)
+            print(f"File: {file_path}, Pages: {pages}")
