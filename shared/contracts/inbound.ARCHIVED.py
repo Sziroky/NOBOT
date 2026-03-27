@@ -44,7 +44,6 @@ class UserInput(BaseModel):
         description="Name of the file extracted automatically from the path. Fallback to unknown"
     )
     file_format: Optional[AllowedFormats] = Field(
-        ...,
         None,
         description="Format of the file. This is crucial for correct processing"
     )

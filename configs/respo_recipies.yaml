@@ -1,6 +1,6 @@
 storage:
-  source:"/path/to/data"
-  output:"/path/to/output"
+  source: "D:\\PortfolioProjects\\data\\raw\\POC\\dieta.pdf"
+  output: "D:\\PortfolioProjects\\data\\raw\\POC\\output"
 processing:
   steps:
     - Different

@@ -1,15 +1,17 @@
 import os
 import yaml
 from typing import Optional, Generator
-import PyPDF2
+import fitz
+#TODO: Include the FileCategory. Detect the file/folder here. 
 
 class StorageSystem:
     """Class to represent the storage system."""
-    def __init__(self):
+    def __init__(self,config_file):
         """Initialize the storage system with a configuration file."""
-        self.config = self.read_configuration('configs/respo_recipies.yaml')
+        self.config = self.read_configuration(config_file)
         self.source_path = self.config.get('storage', {}).get('source')
         self.output_path = self.config.get('storage', {}).get('output')
+        self.temp_path = os.path.join(self.output_path,'temp')
 
     @classmethod
     def read_configuration(cls, config_file: str) -> dict:
@@ -19,10 +21,18 @@ class StorageSystem:
         return cfg
 
     def read_files(self) -> Generator[str, None, None]:
-        """Generates paths to files in the source directory."""
-        for root, _, files in os.walk(self.source_path):
-            for file in files:
-                yield os.path.join(root, file)
+        """Loads the file into memory from path. Handles dirs and files respectively.
+        RETURNS:
+            Generator: process one file at a time to not clog memory with pdf's.
+        """
+        if os.path.isfile(self.source_path):
+            yield self.source_path
+        elif os.path.isdir(self.source_path):
+            for root, _, files in os.walk(self.source_path):
+                for file in files:
+                    yield os.path.join(root, file)
+        else:
+            raise ValueError(f"Invalid source path: {self.source_path}")
 
     def write_file_local(self, path: str, data: bytes) -> None:
         """Writes the data to a local filesystem."""
@@ -31,6 +41,8 @@ class StorageSystem:
 
     def store_temp_local(self, path: str, data: bytes) -> None:
         """Writes the data to a temporary location on the local filesystem."""
+        if not os.path.exists(self.temp_path):
+            os.makedirs(self.temp_path)
         temp_file_path = os.path.join(self.temp_path, os.path.basename(path))
         with open(temp_file_path, 'wb') as file:
             file.write(data)
@@ -44,9 +56,8 @@ class StorageSystem:
     def get_pages(path: str) -> Optional[int]:
         """Returns the number of pages in a document if it is a PDF, otherwise returns None."""
         if path.endswith('.pdf'):
-            with open(path, 'rb') as file:
-                reader = PyPDF2.PdfFileReader(file)
-                return reader.numPages
+            doc = fitz.open(path)
+            return doc.page_count
         return None
 
     def __enter__(self):
@@ -60,10 +71,14 @@ class StorageSystem:
                 for name in files:
                     os.remove(os.path.join(root, name))
                 os.rmdir(root)
+        else:
+            pass
+
 
 if __name__=="__main__":
-    with StorageSystem() as storage:
+    with StorageSystem('configs/respo_recipies.yaml') as storage:
         for file_path in storage.read_files():
             if file_path.endswith('.pdf'):
                 pages = storage.get_pages(file_path)
-                print(f"File: {file_path}, Pages: {pages}")
+                size = storage.get_size(file_path)
+                print(f"File: {file_path} -- Size: {size} kB -- Pages: {pages}")
