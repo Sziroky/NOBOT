@@ -35,3 +35,7 @@ class AppConfig(BaseModel):
         if not self.output:
             self.output = os.path.join(os.path.join(self.source, "output"))
         return self
+    
+    @classmethod
+    def from_yaml(cls, file_path: str) -> 'AppConfig':
+        pass

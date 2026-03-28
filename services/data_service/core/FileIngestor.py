@@ -4,7 +4,7 @@ from typing import Optional, Generator
 import fitz
 #TODO: Include the FileCategory. Detect the file/folder here. 
 
-class StorageSystem:
+class FileIngestor:
     """Class to represent the storage system."""
     def __init__(self,config_file):
         """Initialize the storage system with a configuration file."""
@@ -76,7 +76,7 @@ class StorageSystem:
 
 
 if __name__=="__main__":
-    with StorageSystem('configs/respo_recipies.yaml') as storage:
+    with FileIngestor('configs/respo_recipies.yaml') as storage:
         for file_path in storage.read_files():
             if file_path.endswith('.pdf'):
                 pages = storage.get_pages(file_path)
