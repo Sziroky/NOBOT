@@ -4,6 +4,7 @@ from pydantic import BaseModel, Field, model_validator
 from typing import Optional, List, Any, Dict
 from datetime import datetime
 from enum import Enum
+import yaml
 import os
 
 class WorkflowSteps(BaseModel):
@@ -29,7 +30,7 @@ class AppConfig(BaseModel):
                                                        description="List of steps to perform during processing."
                                                        )
     
-    @model_validator
+    @model_validator(mode="after")
     def default_output(self):
         """If no output directory is provided, create one in the same level as source path"""
         if not self.output:
@@ -38,4 +39,17 @@ class AppConfig(BaseModel):
     
     @classmethod
     def from_yaml(cls, file_path: str) -> 'AppConfig':
-        pass
+        with open(file_path, 'r') as f:
+            config_data = yaml.safe_load(f)
+            #Check if storage section exist if not there is no source defined for sure!
+            if "storage" not in config_data:
+                raise KeyError(f"Error in {file_path}: Missing section 'storage' that contains required 'source'! Double check this file!")
+            #Get sections from yaml
+            storage = config_data.get("storage")
+            processing = config_data.get("processing",{})
+            parse_dict = {
+                "source": storage["source"],
+                "output": storage.get("output",None),
+                "processing_steps": processing.get("steps",[])
+            }
+        return cls(**parse_dict)

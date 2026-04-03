@@ -3,11 +3,8 @@ storage:
   output: "D:\\PortfolioProjects\\data\\raw\\POC\\output"
 processing:
   steps:
-    - Different
-    - Specific
-    - Processing
-    - For
-    - Source
+    - name: remove_pages
+      param: {"first": 1, "last":2}
 extraction:
   engine: "tesseract"
   language: "eng"
