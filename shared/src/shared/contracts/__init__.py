@@ -6,7 +6,7 @@ from .page import Page
 
 __all__ = [
     "AppConfig",
-    "WorkflowSteps",-
+    "WorkflowSteps",
     "Document",
     "UploadSource",
     "Image",
@@ -14,5 +14,5 @@ __all__ = [
     "AllowedFormats",
     "FileCategory",
     "InputManifest",
-    "Page"
+    "Page",
 ]

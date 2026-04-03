@@ -1,6 +1,6 @@
 storage:
-  source: "D:\\PortfolioProjects\\data\\raw\\POC\\dieta.pdf"
-  output: "D:\\PortfolioProjects\\data\\raw\\POC\\output"
+  source: "/home/pedroancho/projects/Portfolio/data/raw/POC/dieta.pdf"
+  output: "/home/pedroancho/projects/Portfolio/data/raw/POC"
 processing:
   steps:
     - name: remove_pages

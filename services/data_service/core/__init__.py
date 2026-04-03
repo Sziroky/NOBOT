@@ -1,1 +1,1 @@
-from services.data_service.core.FileIngestor import FileIngestor
+from .FileIngestor import FileIngestor
