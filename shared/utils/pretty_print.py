@@ -1,6 +1,6 @@
 import datetime
-from uuid import UUID
 from enum import Enum
+from uuid import UUID
 
 def pretty_print(data_obj, title="OBJECT DETAILS"):
     """

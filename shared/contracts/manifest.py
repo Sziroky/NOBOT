@@ -1,17 +1,11 @@
 """Module for the inbound contract.
 Manages & Checks any incoming data.
 """
-from pydantic import BaseModel, Field, model_validator
-from typing import Optional
-from datetime import datetime
-from enum import Enum
-import os
-
-import os
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Optional, Any
+from typing import Optional
+
 from pydantic import BaseModel, Field, model_validator
 
 class FileCategory(str, Enum):

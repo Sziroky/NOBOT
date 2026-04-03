@@ -1,7 +1,10 @@
-from pydantic import BaseModel, Field, model_validator
-from typing import Optional, List, Any, Dict, Tuple
 import uuid
-import fitz
+from typing import TYPE_CHECKING, List, Tuple
+
+from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:
+    import fitz
 
 class Page(BaseModel):
     """Contract for a page. This is used to manage and store page information extracted during processing."""

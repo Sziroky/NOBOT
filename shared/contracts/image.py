@@ -6,11 +6,12 @@ Any page processed from the document at the moment of handof to the OCR service 
 Image model can be part of a document or part of the content (like images inside a PDF document like diagrams) 
 """
 
-from pydantic import BaseModel, Field
+import uuid
 from datetime import datetime
 from enum import Enum
 from typing import Optional
-import uuid
+
+from pydantic import BaseModel, Field
 
 class SourceType(Enum):
     """Image Helper for seting the source of the documents."""

@@ -1,8 +1,7 @@
-from shared.contracts.manifest import InputManifest
 from shared.contracts.config import AppConfig
-from shared.contracts.document import Document
-from shared.contracts.image import Image, SourceType
+from shared.contracts.manifest import InputManifest
 from shared.utils.pretty_print import pretty_print
+
 from services.data_service.core.FileIngestor import FileIngestor
 
 

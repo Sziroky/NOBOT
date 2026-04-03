@@ -1,11 +1,11 @@
 """Verification of the configuration file for the data service."""\
 
-from pydantic import BaseModel, Field, model_validator
-from typing import Optional, List, Any, Dict
-from datetime import datetime
-from enum import Enum
-import yaml
 import os
+from enum import Enum
+from typing import Any, Dict, List, Optional
+
+import yaml
+from pydantic import BaseModel, Field, model_validator
 
 class WorkflowSteps(BaseModel):
     """" Model for processing steps. Here user defines what function and parameter he/she want to use on the processing part.

@@ -1,11 +1,13 @@
 import os
-import yaml
-from typing import Optional, Generator
+from typing import Generator
+
 import fitz
+import yaml
+
 from shared.contracts.config import AppConfig
 from shared.contracts.document import Document
 from shared.contracts.image import Image
-from shared.contracts.manifest import InputManifest, AllowedFormats
+from shared.contracts.manifest import AllowedFormats, InputManifest
 
 class FileIngestor:
 
