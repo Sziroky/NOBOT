@@ -1,7 +1,7 @@
 [project]
 name = "data-service"
 version = "0.1.0"
-description = "Add your description here"
+description = "Service to preprocess unstructured data gather information about it perform processing."
 readme = "README.md"
 authors = [
     { name = "Sziroky", email = "134132308+Sziroky@users.noreply.github.com" }
