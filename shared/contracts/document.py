@@ -12,28 +12,28 @@ from enum import Enum
 from typing import Optional
 import uuid
 import re
+import os
 
 class UploadSource(Enum):
     """Docment Helper for setting the source of the documents."""
     LOCAL = "local"
     WEB = "web"
-
+    
 class Document(BaseModel):
     """The main representation of a document that will be extended during processing.
     This is also a contract shared between services"""
-    id: uuid.uuid4 = Field(default_factory=uuid.uuid4) # Primary key, auto generated UUID
-    path: str # Path to the document (StorageService module)
-    file_name: str #Name of the file
-    file_type: str # Type of the file (e.g., PDF, DOCX)
-    size_kb: float # Size in kilobytes
-    uploaded_at: datetime # Timestamp 
-    num_pages: int # Number of pages in document
-    upload_source: UploadSource # Upload source local system or url TODO: Create a check bellow to check if the path is storage like or uri like
+    id: uuid.UUID = Field(default_factory=uuid.uuid4) # Primary key, auto generated UUID
+    file_path: str = Field(..., description="Absolute path to the PDF file.")
+     # Path to the document (StorageService module)
+    name: Optional[str] = Field(None, description="The display name of the document.")
+    size_kb: Optional[int] = Field(None, description="File size in kilobytes.")
+    pages: Optional[int] = Field(None, description="Total page count, populated when file is opened.")
+    upload_source: Optional[UploadSource] = Field(None, description="Source of the document.") # Upload source local system or url
 
     @model_validator(mode='before')
     @classmethod
     def determine_upload_source(cls, data: dict) -> dict:
-        path = data.get("path", "")
+        path = data.get("file_path", "")
         
         #Regular Expresion that can check if the source comes from web
         web_pattern = r"^(https?://|www\.)"
@@ -41,5 +41,11 @@ class Document(BaseModel):
         if re.match(web_pattern, path):
             data["upload_source"] = UploadSource.WEB
         else:
-            data["upload_source"] = UploadSource.LOCAL  
+            data["upload_source"] = UploadSource.LOCAL
+            if not data.get("name"):
+                # If no name is provided, use the file name
+                data["name"] = os.path.splitext(os.path.basename(path))[0]
+            if os.path.exists(path) and "size_kb" not in data:
+                # If the file exists, calculate its size in KB
+                data["size_kb"] = os.path.getsize(path) // 1024
         return data
