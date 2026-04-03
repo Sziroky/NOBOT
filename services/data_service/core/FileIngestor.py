@@ -2,63 +2,65 @@ import os
 import yaml
 from typing import Optional, Generator
 import fitz
-#TODO: Include the FileCategory. Detect the file/folder here. 
+from shared.contracts.config import AppConfig
+from shared.contracts.document import Document
+from shared.contracts.image import Image
+from shared.contracts.manifest import InputManifest, AllowedFormats
 
 class FileIngestor:
+
     """Class to represent the storage system."""
-    def __init__(self,config_file):
+    def __init__(self,manifest: InputManifest):
         """Initialize the storage system with a configuration file."""
-        self.config = self.read_configuration(config_file)
-        self.source_path = self.config.get('storage', {}).get('source')
-        self.output_path = self.config.get('storage', {}).get('output')
-        self.temp_path = os.path.join(self.output_path,'temp')
+        self.input = manifest.input_path
+        # self.output_path = manifest.output #TODO: output in manifest
 
-    @classmethod
-    def read_configuration(cls, config_file: str) -> dict:
-        """Reads the configuration YAML file and sets up the class attributes."""
-        with open(config_file, 'r') as file:
-            cfg = yaml.safe_load(file)
-        return cfg
+    def _is_allowed(self, filename: str) -> bool:
+        """Helper to check if file extension is in AllowedFormats."""
+        ext = os.path.splitext(filename)[1].lower().replace(".", "")
+        return ext in [f.value for f in AllowedFormats]
+    
+    # Read file path/s generator
+    def _discover_files(self) -> Generator[str, None, None]:
+        """Iterates over given path and yields the path to the file.
 
-    def read_files(self) -> Generator[str, None, None]:
-        """Loads the file into memory from path. Handles dirs and files respectively.
         RETURNS:
             Generator: process one file at a time to not clog memory with pdf's.
         """
-        if os.path.isfile(self.source_path):
-            yield self.source_path
-        elif os.path.isdir(self.source_path):
-            for root, _, files in os.walk(self.source_path):
+        if os.path.isfile(self.input):
+            if self._is_allowed(self.input):
+                yield self.input
+
+        elif os.path.isdir(self.input):
+            for root, _, files in os.walk(self.input):
                 for file in files:
-                    yield os.path.join(root, file)
+                    if self._is_allowed(file):
+                        yield os.path.join(root,file) 
+        
         else:
-            raise ValueError(f"Invalid source path: {self.source_path}")
+            raise ValueError(f"Invalid source path: {self.input}")
 
-    def write_file_local(self, path: str, data: bytes) -> None:
-        """Writes the data to a local filesystem."""
-        with open(path, 'wb') as file:
-            file.write(data)
+    def determine_model(self) -> Generator[ Document | Image, None, None]:
+        """Based on yielded generator this determine either Document or Image object"""
+        for file in self._discover_files():
+            if file.endswith(".pdf"):
+                yield Document(file_path=file)
+            else:
+                pass
+                # yield Image(path=file) #TODO: Complete the image model. 
+    
+    def read_file(self, obj: Document | Image) -> fitz.Document:
+        """Reads and yields the actual bytes of the file using fitz(PyMuPDF)."""
+        if not os.path.exists(obj.file_path):
+            raise FileNotFoundError(f"The file path do not exists: {obj.file_path}")
+        
+        if isinstance(obj,Document):    
+            pdf = fitz.open(obj.file_path)
+            obj.pages = pdf.page_count
+            return pdf
+        if isinstance(obj,Image):    
+            pass
 
-    def store_temp_local(self, path: str, data: bytes) -> None:
-        """Writes the data to a temporary location on the local filesystem."""
-        if not os.path.exists(self.temp_path):
-            os.makedirs(self.temp_path)
-        temp_file_path = os.path.join(self.temp_path, os.path.basename(path))
-        with open(temp_file_path, 'wb') as file:
-            file.write(data)
-
-    @staticmethod
-    def get_size(path: str) -> int:
-        """Returns the size of the file or directory in kilobytes."""
-        return os.path.getsize(path) // 1024
-
-    @staticmethod
-    def get_pages(path: str) -> Optional[int]:
-        """Returns the number of pages in a document if it is a PDF, otherwise returns None."""
-        if path.endswith('.pdf'):
-            doc = fitz.open(path)
-            return doc.page_count
-        return None
 
     def __enter__(self):
         """Context manager for reading the context of the file and returning the data as a string or bytes."""
@@ -66,19 +68,8 @@ class FileIngestor:
 
     def __exit__(self, exc_type, exc_value, traceback):
         """Context manager for cleaning the Temp folder. """
-        if os.path.exists(self.temp_path):
-            for root, _, files in os.walk(self.temp_path, topdown=False):
-                for name in files:
-                    os.remove(os.path.join(root, name))
-                os.rmdir(root)
-        else:
-            pass
+        pass
 
 
 if __name__=="__main__":
-    with FileIngestor('configs/respo_recipies.yaml') as storage:
-        for file_path in storage.read_files():
-            if file_path.endswith('.pdf'):
-                pages = storage.get_pages(file_path)
-                size = storage.get_size(file_path)
-                print(f"File: {file_path} -- Size: {size} kB -- Pages: {pages}")
+    pass
