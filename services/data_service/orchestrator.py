@@ -7,6 +7,8 @@ def run_orchestration(config_data: str):
     # 0 Read Manifest
     manifest = InputManifest()
     # 1. Read config file
+    if not config_data:
+        config_data = manifest.config_path
     config = AppConfig.from_yaml(config_data)
     # 2. Parse the source to manifest and validate files or folder
     manifest = manifest.prepare(config.source)
@@ -17,5 +19,4 @@ def run_orchestration(config_data: str):
 
 
 if __name__ == "__main__":
-    CONFIG_FILE = "/home/pedroancho/projects/Portfolio/configs/respo_recipies.yaml"
-    run_orchestration(CONFIG_FILE)
+    run_orchestration(config_data=None)

@@ -9,6 +9,8 @@ from typing import Optional
 
 from pydantic import BaseModel, Field, model_validator
 
+from shared.utils.path_utils import resolve_project_path
+
 
 class FileCategory(str, Enum):
     DOCUMENT = "document"
@@ -32,7 +34,7 @@ class InputManifest(BaseModel):
     """
 
     config_path: str = Field(
-        default=r"/home/pedroancho/projects/Portfolio/configs/respo_recipies.yaml",
+        default="configs/respo_recipies.yaml",
         description="Path to the configuration YAML file. Yet default for demo purposes.",
     )
     user_id: str = Field(
@@ -54,6 +56,7 @@ class InputManifest(BaseModel):
     def validate_config(self) -> "InputManifest":
         """"""
         # YAML config file check
+        self.config_path = str(resolve_project_path(self.config_path))
         if not Path(self.config_path).exists():
             raise ValueError(
                 f"CRITICAL ERROR: The configuration file does not exist at the specified location: {self.config_path}"
@@ -63,12 +66,12 @@ class InputManifest(BaseModel):
     def prepare(self, source: str) -> "InputManifest":
         """Method to parse config to the manifest object."""
         # Auto-detect the category from YAML source parameter.
-        path_obj = Path(source)
+        path_obj = Path(resolve_project_path(source))
 
         # Check if exists
         if not path_obj.exists():
             raise ValueError(f"Path does not exist: {source}")
-        self.input_path = source
+        self.input_path = str(resolve_project_path(source))
         # Check if it is a directory
         if path_obj.is_dir():
             self.file_category = FileCategory.FOLDER

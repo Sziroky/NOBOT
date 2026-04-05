@@ -1,6 +1,6 @@
 storage:
-  source: "/home/pedroancho/projects/Portfolio/data/raw/POC/dieta.pdf"
-  output: "/home/pedroancho/projects/Portfolio/data/raw/POC"
+  source: "data/raw/POC/dieta.pdf"
+  output: "data/raw/POC"
 processing:
   steps:
     - name: remove_pages
