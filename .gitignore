@@ -1,7 +1,13 @@
+#dirs user can ignore
 data/
+tests/
+#aider and IDE stuff
 .aider*
 .venv/
+#uv
 .python-version
+#python garbage
 __pycache__/
 *.py[cod]
 *$py.class
+
