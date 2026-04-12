@@ -4,6 +4,7 @@ tests/
 #aider and IDE stuff
 .aider*
 .venv/
+.env
 #uv
 .python-version
 #python garbage
